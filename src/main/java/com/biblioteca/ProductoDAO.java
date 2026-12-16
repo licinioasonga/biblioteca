@@ -122,6 +122,28 @@ public class ProductoDAO {
         }
     }
 
+    // ===== MÉTODO NUEVO: buscar productos cuyo nombre contiene un texto =====
+    // Se pega DENTRO de la clase ProductoDAO, antes del ayudante mapearProducto
+    public ArrayList<Producto> buscarPorNombre(String texto) {
+        ArrayList<Producto> lista = new ArrayList<>();
+        String sql = "SELECT id_producto, nombre, precio, stock FROM producto WHERE nombre "
+                + "LIKE ?";
+        try (Connection con = ConexionBD.obtenerConexionTienda();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            // Los % se ponen en Java, al rellenar el hueco (Día 23)
+            ps.setString(1, "%" + texto + "%");
+            ResultSet rs = ps.executeQuery();
+            // El MISMO ayudante de siempre: no repetimos las 4 lecturas de columnas
+            while (rs.next()) {
+                lista.add(mapearProducto(rs));
+            }
+        } catch (SQLException e) {
+            System.out.println("[X] [ProductoDAO] Error al buscar por nombre: "
+                    + e.getMessage());
+        }
+        return lista;
+    }
+
     // ===== EL AYUDANTE: convierte la fila actual del ResultSet en un objeto
     // Producto =====
     // private: solo lo usa el propio DAO. Así las 4 lecturas de columnas se
@@ -131,3 +153,4 @@ public class ProductoDAO {
                 rs.getDouble("precio"), rs.getInt("stock"));
     }
 }
+
